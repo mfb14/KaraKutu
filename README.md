@@ -1,67 +1,71 @@
+[Türkçe](README.tr.md)
+
 # KaraKutu
 
-Kendiliğinden kapanan ya da yeniden başlayan Windows bilgisayarlar için kara kutu. Saniyede bir ölçüm alır ve her satırı hemen diske yazar. Ani kapanmadan sonraki açılışta, son dakikaların raporunu kendisi çıkarır.
+A black box recorder for Windows PCs that shut down or restart on their own. It takes a reading every second and writes each row to disk immediately. On the first boot after a sudden shutdown, it generates a report of the final minutes by itself.
 
-![KaraKutu grafik ekranı, test verisiyle](docs/ekran.png)
+*Kara kutu* is Turkish for "black box".
 
-*Görüntüdeki değerler test verisidir.*
+![KaraKutu dashboard with test data](docs/ekran.png)
 
-## Neden
+*The values shown are test data. The interface and reports are in Turkish.*
 
-Güç kesilince ya da donanım resetlenince Windows çoğu zaman yalnızca "beklenmeyen kapanma" (Kernel-Power 41, BugcheckCode 0) yazar. O andaki sıcaklık, güç ve yük kaybolur. KaraKutu bunları saklar.
+## Why
 
-## Özellikler
+When the power drops or the hardware resets, Windows often logs nothing more than an unexpected shutdown (Kernel-Power 41, BugcheckCode 0). The temperatures, power draw and load at that moment are lost. KaraKutu keeps them.
 
-- Windows hizmeti olarak, oturum açılmadan kayda başlar
-- Her satırdan sonra `FlushFileBuffers`: ani kapanmada en fazla son 1-2 saniye kaybolur
-- Uyku, normal kapanma ve ani kapanmayı birbirinden ayırır
-- Canlı grafikler: 5 dakika, 30 dakika, 3 saat
-- Çekirdek sürücüsü yüklemez, ağa bağlanmaz
-- C ve Win32 ile yazıldı, tek `.exe`
+## Features
 
-## Ölçümler nereden geliyor
+- Runs as a Windows service and starts recording before anyone logs in
+- Calls `FlushFileBuffers` after every row, so a sudden shutdown costs at most the last 1-2 seconds
+- Tells sleep, clean shutdowns and sudden shutdowns apart
+- Live charts for the last 5 minutes, 30 minutes or 3 hours
+- Installs no kernel driver and makes no network connections
+- Written in C with the Win32 API, as a single `.exe`
 
-| Ölçüm | Kaynak | Ek program |
+## Where the readings come from
+
+| Reading | Source | Extra software |
 |---|---|---|
-| Ekran kartı sıcaklığı, gücü, yükü, frekansı | NVIDIA NVML | Gerekmez |
-| İşlemci yükü ve frekansı, RAM kullanımı | Windows | Gerekmez |
-| İşlemci sıcaklığı ve gücü | MSI Afterburner ya da HWiNFO64 | Gerekir |
-| 12V, 5V, 3,3V, işlemci voltajı | HWiNFO64 | Gerekir |
+| GPU temperature, power, load, clock | NVIDIA NVML | None |
+| CPU load and clock, RAM usage | Windows | None |
+| CPU temperature and power | MSI Afterburner or HWiNFO64 | Required |
+| 12V, 5V, 3.3V, CPU voltage | HWiNFO64 | Required |
 
-Bazı ASUS anakartlarda işlemci sıcaklığı ve voltajlar BIOS'un WMI arayüzünden de okunabilir. Bu yol deneyseldir: PRIME B650M-R'da çalışmadı, başka kartta denenmedi.
+On some ASUS motherboards, CPU temperature and voltages may also be readable through the BIOS WMI interface. This path is experimental: it did not work on a PRIME B650M-R and has not been tried on any other board.
 
-## Kurulum
+## Installation
 
-1. Programı derle (aşağıda) ya da varsa [Releases](../../releases) sayfasından indir.
-2. `KaraKutu.exe`'yi çalıştır, yönetici iznini onayla.
-3. İşlemci sıcaklığı için MSI Afterburner'da **Start with Windows** seçeneğini, **Monitoring** sekmesinde de **CPU temperature** ve **CPU power**'ı aç.
+1. Build the program (see below), or download it from [Releases](../../releases) if one is available.
+2. Run `KaraKutu.exe` and approve the administrator prompt.
+3. For CPU temperature, turn on **Start with Windows** in MSI Afterburner, then enable **CPU temperature** and **CPU power** on the **Monitoring** tab.
 
-Program imzasızdır, Windows SmartScreen uyarabilir. Kaldırmak için: Ayarlar > Uygulamalar > KaraKutu.
+The program is unsigned, so Windows SmartScreen may show a warning. To uninstall, go to Settings > Apps > KaraKutu.
 
-| Ne | Nerede |
+| What | Where |
 |---|---|
 | Program | `C:\Program Files\KaraKutu` |
-| Kayıtlar (7 gün) ve kapanma raporları | `C:\ProgramData\KaraKutu` |
-| Elle çıkarılan raporlar | `Belgeler\KaraKutu` |
+| Logs (kept for 7 days) and shutdown reports | `C:\ProgramData\KaraKutu` |
+| Reports you create manually | `Documents\KaraKutu` |
 
-## Derleme
+## Building
 
-MinGW-w64 gerekir.
+Requires MinGW-w64.
 
 - Windows: `derle.bat`
 - Linux: `./derle.sh`
 
-`test/` klasöründe, gerçek donanım olmadan denemek için sahte NVML, HWiNFO ve Afterburner kaynakları var.
+The `test/` folder contains fake NVML, HWiNFO and Afterburner sources for trying the program without real hardware.
 
-## Sınırlar
+## Limitations
 
-- Saniyede bir ölçer, milisaniyelik voltaj çökmesini göremez. 12V'un normal görünmesi güç kaynağını aklamaz.
-- Ekran kartı ölçümleri yalnızca NVIDIA'da çalışır.
-- Afterburner'dan gelen değerler oturum açılana kadar boş kalır.
-- HWiNFO'nun ücretsiz sürümü paylaşılan belleği 12 saatte bir kapatır.
-- Arızayı çözmez, kanıt toplar.
+- It samples once per second and cannot see a voltage drop that lasts milliseconds. A normal 12V reading does not clear the power supply.
+- GPU readings work on NVIDIA cards only.
+- Values from Afterburner stay empty until a user logs in.
+- The free version of HWiNFO turns off shared memory every 12 hours.
+- It collects evidence. It does not fix the fault.
 
-## Kaynaklar
+## References
 
-- Super I/O yazmaç adresleri: Linux çekirdeği, `drivers/hwmon/nct6775`
-- Voltaj bölücü oranları: LibreHardwareMonitor
+- Super I/O register addresses: Linux kernel, `drivers/hwmon/nct6775`
+- Voltage divider ratios: LibreHardwareMonitor
