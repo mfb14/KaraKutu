@@ -1,0 +1,15 @@
+#pragma code_page(65001)
+1 ICON "karakutu.ico"
+1 24 "karakutu.manifest"
+1 VERSIONINFO
+FILEVERSION 2,3,0,0
+PRODUCTVERSION 2,3,0,0
+BEGIN
+ BLOCK "StringFileInfo" BEGIN BLOCK "041F04B0" BEGIN
+  VALUE "FileDescription", "KaraKutu"
+  VALUE "ProductName", "KaraKutu"
+  VALUE "FileVersion", "2.3"
+  VALUE "ProductVersion", "2.3"
+ END END
+ BLOCK "VarFileInfo" BEGIN VALUE "Translation", 0x41F, 0x4B0 END
+END

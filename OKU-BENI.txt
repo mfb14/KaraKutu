@@ -1,0 +1,26 @@
+KARAKUTU 2.3
+
+KURULUM
+1. KaraKutu.exe'ye çift tıkla, Tamam de, yönetici iznini onayla. İndirdiğin dosyayı sonra silebilirsin.
+İşlemci sıcaklığı için MSI Afterburner açık olmalı ("CPU temperature" ve "CPU power" işaretli,
+Windows ile başlasın). Diğer ölçümler onsuz da kaydedilir.
+
+NE NEREDE
+- Program : C:\Program Files\KaraKutu
+- Kayıtlar: C:\ProgramData\KaraKutu (kayit-*.csv 7 gün saklanır, rapor-*.txt silinmez)
+- Elle çıkardığın raporlar: Belgeler\KaraKutu
+- Hizmet adı: KaraKutu
+
+ARAYÜZ
+- Tepsi simgesine tıkla ya da Başlat'ta "KaraKutu" ara. Pencereyi kapatınca tepside kalır.
+- Fareyi grafikte gezdir: dokuz değerin hepsi o ana gider.
+- Kısayollar: 1/2/3 zaman aralığı, R rapor, Esc gizle.
+
+KALDIRMA: Ayarlar > Uygulamalar > KaraKutu > Kaldır
+
+SINIRLAR
+- İşlemci sıcaklığı/gücü MSI Afterburner'dan (ya da açıksa HWiNFO'dan) gelir; oturum açık değilse gelmez.
+- 12V ve işlemci voltajı PRIME B650M-R'da okunamıyor; HWiNFO açıksa ondan alınır.
+- Saniyede bir ölçer; milisaniyelik voltaj çökmesini göremez.
+
+DERLEME (MinGW-w64): derle.bat
