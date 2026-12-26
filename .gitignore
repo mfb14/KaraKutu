@@ -1,0 +1,8 @@
+*.exe
+*.dll
+*.o
+*.zip
+kayit-*.csv
+rapor-*.txt
+anakart.txt
+sensorler.txt
